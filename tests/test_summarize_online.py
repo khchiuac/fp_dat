@@ -17,5 +17,9 @@ class OnlineSummaryTest(unittest.TestCase):
                 archive.writestr("UJIndoorLoc/validationData.csv", header +
                                  "100,-50,100.0,1.0,2.00,0,0\n100,100,100,1,2,0,1\n"
                                  "100,-40,100,1,2,1,1\n100,-50,100,1,3,1,1\n")
-            self.assertEqual(summarize(path), dict(site="UJIIndoorLoc", floors=3,
-                                                   waps=2, samples=4, raw_rows=6, source=SOURCE))
+            self.assertEqual(summarize(path), [
+                dict(site="UJIIndoorLoc Building 0", floors=1, waps=2,
+                     samples=1, raw_rows=3, source=SOURCE),
+                dict(site="UJIIndoorLoc Building 1", floors=2, waps=1,
+                     samples=3, raw_rows=3, source=SOURCE),
+            ])

@@ -1,5 +1,6 @@
-"""Summarize the bundled UJIIndoorLoc training and validation data together."""
+"""Summarize each UJIIndoorLoc building across both published splits."""
 import csv
+from collections import Counter, defaultdict
 from decimal import Decimal
 from io import TextIOWrapper
 from pathlib import Path
@@ -10,8 +11,10 @@ SOURCE = "https://archive.ics.uci.edu/dataset/310/ujiindoorloc"
 
 
 def summarize(path):
-    floors, samples, observed = set(), set(), set()
-    raw_rows = 0
+    floors = defaultdict(set)
+    samples = defaultdict(set)
+    observed = defaultdict(set)
+    raw_rows = Counter()
     with ZipFile(path) as archive:
         for split in ("trainingData.csv", "validationData.csv"):
             with archive.open("UJIndoorLoc/" + split) as stream:
@@ -20,18 +23,22 @@ def summarize(path):
                 wap = [(i, name) for i, name in enumerate(header) if name.startswith("WAP")]
                 building, floor, x, y = map(header.index, ("BUILDINGID", "FLOOR", "LONGITUDE", "LATITUDE"))
                 for row in rows:
-                    raw_rows += 1
-                    level = (int(row[building]), int(row[floor]))
-                    floors.add(level)
-                    samples.add((level, Decimal(row[x]), Decimal(row[y])))
-                    observed.update(name for i, name in wap if float(row[i]) != 100)
-    return dict(site="UJIIndoorLoc", floors=len(floors), waps=len(observed),
-                samples=len(samples), raw_rows=raw_rows, source=SOURCE)
+                    bid, level = int(row[building]), int(row[floor])
+                    raw_rows[bid] += 1
+                    floors[bid].add(level)
+                    samples[bid].add((level, Decimal(row[x]), Decimal(row[y])))
+                    observed[bid].update(name for i, name in wap if float(row[i]) != 100)
+    return [
+        dict(site=f"UJIIndoorLoc Building {bid}", floors=len(floors[bid]),
+             waps=len(observed[bid]), samples=len(samples[bid]),
+             raw_rows=raw_rows[bid], source=SOURCE)
+        for bid in sorted(raw_rows)
+    ]
 
 
 if __name__ == "__main__":
     summary = summarize(DIRECTORY / "ujiindoorloc.zip")
     with (DIRECTORY / "sites.csv").open("w", encoding="utf-8", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=summary.keys())
+        writer = csv.DictWriter(output, fieldnames=summary[0].keys())
         writer.writeheader()
-        writer.writerow(summary)
+        writer.writerows(summary)

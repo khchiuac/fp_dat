@@ -27,9 +27,11 @@
 | The_Forum | 1 | 36 | 25 | Self-collected |
 | West_Kowloon_Station | 3 | 336 | 2,660 | Self-collected |
 | YOHO | 8 | 3,250 | 12,335 | Self-collected |
-| UJIIndoorLoc | 13 | 520 | 1,997 | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/310/ujiindoorloc) |
+| UJIIndoorLoc Building 0 | 4 | 244 | 772 | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/310/ujiindoorloc) |
+| UJIIndoorLoc Building 1 | 4 | 231 | 558 | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/310/ujiindoorloc) |
+| UJIIndoorLoc Building 2 | 5 | 222 | 667 | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/310/ujiindoorloc) |
 
-For self-collected sites, the table uses coverage-filtered data. Floors count distinct floor labels at each site, and WAPs count distinct retained BSSIDs. Samples count distinct coordinate pairs within each site and floor across all collection labels. The UJIIndoorLoc row combines the original training and validation splits and counts each building and floor pair separately.
+For self-collected sites, the table uses coverage-filtered data. Floors count distinct floor labels at each site, and WAPs count distinct retained BSSIDs. Samples count distinct coordinate pairs within each site and floor across all collection labels. Each UJIIndoorLoc building is a separate site. Its row includes both training and validation scans.
 
 The [self-collected summary script](scripts/summarize_self_collected.py) generates the [filtered site summary CSV](data/self_collected_filtered/sites.csv).
 
@@ -90,14 +92,14 @@ Only standard floor-level Wi-Fi fingerprint files and their associated frequency
 
 ## UJIIndoorLoc
 
-The [UJIIndoorLoc ZIP](data/online/ujiindoorloc.zip) preserves the original reference and validation files. Keep the publisher’s splits when evaluating models. The combined summary uses both splits to count observed WAPs and distinct locations.
+UJIIndoorLoc covers three buildings at Universitat Jaume I. To analyze a single building, select the same `BUILDINGID` (0, 1 or 2) in each file. The [UJIIndoorLoc ZIP](data/online/ujiindoorloc.zip) preserves the original reference and validation files. Keep the publisher’s splits when evaluating models. Of the 520 WAP identifiers, 171 appear in more than one building. Each building counts every WAP it observes once, so adding the three counts would double-count shared identifiers.
 
 | Original file | Split | Fingerprint rows |
 | --- | --- | ---: |
 | `UJIndoorLoc/trainingData.csv` | Training/reference | 19,937 |
 | `UJIndoorLoc/validationData.csv` | Validation/test | 1,111 |
 
-The `WAP001`–`WAP520` columns store received signal strength (RSSI). The value `100` marks an undetected WAP. The summary counts a WAP column if it has a detected reading in either split. `BUILDINGID` and `FLOOR` identify building and floor pairs, and samples count distinct numeric `LONGITUDE` and `LATITUDE` pairs within each building and floor across both splits. `SPACEID` identifies the room or space, and `RELATIVEPOSITION` records whether the capture was inside or outside it. `USERID`, `PHONEID`, and `TIMESTAMP` record the participant, Android device, and capture time.
+The `WAP001`–`WAP520` columns store received signal strength (RSSI). The value `100` marks an undetected WAP. The summary counts a WAP column for a building if it has a detected reading there in either split. `BUILDINGID` and `FLOOR` identify building and floor pairs, and samples count distinct numeric `LONGITUDE` and `LATITUDE` pairs within each building and floor across both splits. `SPACEID` identifies the room or space, and `RELATIVEPOSITION` records whether the capture was inside or outside it. `USERID`, `PHONEID`, and `TIMESTAMP` record the participant, Android device, and capture time.
 
 Regenerate the [online site summary CSV](data/online/sites.csv) with the [online summary script](scripts/summarize_online.py).
 
