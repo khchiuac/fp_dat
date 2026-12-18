@@ -1,36 +1,37 @@
-# Self-collected Wi-Fi fingerprints
+# Wi-Fi fingerprint datasets
 
 ## Per-site summary
 
-| Site | Floors | # of WAPs | # of samples |
-| --- | ---: | ---: | ---: |
-| Alexandra_House | 4 | 384 | 1,285 |
-| COD | 9 | 8,545 | 26,010 |
-| Chater_House | 3 | 332 | 606 |
-| Exchange_Square_12 | 3 | 645 | 1,003 |
-| Exchange_Square_3 | 1 | 87 | 116 |
-| Guilin | 1 | 32 | 513 |
-| HKCH | 10 | 2,005 | 19,976 |
-| HKIA | 2 | 305 | 421 |
-| HKUST | 30 | 13,175 | 31,864 |
-| Jardine_House | 3 | 362 | 502 |
-| K11 | 6 | 1,452 | 7,751 |
-| K11MUSEA | 13 | 9,648 | 29,235 |
-| LandMark_Atrium | 6 | 2,342 | 3,462 |
-| MOKO | 13 | 3,060 | 11,040 |
-| MTR_EXC | 1 | 66 | 157 |
-| Mtrec | 1 | 20 | 55 |
-| OlympianCityII | 1 | 151 | 35 |
-| Prince_Building | 5 | 1,118 | 2,010 |
-| SciencePark | 12 | 2,587 | 8,946 |
-| TSWH | 10 | 759 | 3,952 |
-| The_Forum | 1 | 36 | 25 |
-| West_Kowloon_Station | 3 | 336 | 2,660 |
-| YOHO | 8 | 3,250 | 12,335 |
+| Site | Floors | # of WAPs | # of samples | Source |
+| --- | ---: | ---: | ---: | --- |
+| Alexandra_House | 4 | 384 | 1,285 | Self-collected |
+| COD | 9 | 8,545 | 26,010 | Self-collected |
+| Chater_House | 3 | 332 | 606 | Self-collected |
+| Exchange_Square_12 | 3 | 645 | 1,003 | Self-collected |
+| Exchange_Square_3 | 1 | 87 | 116 | Self-collected |
+| Guilin | 1 | 32 | 513 | Self-collected |
+| HKCH | 10 | 2,005 | 19,976 | Self-collected |
+| HKIA | 2 | 305 | 421 | Self-collected |
+| HKUST | 30 | 13,175 | 31,864 | Self-collected |
+| Jardine_House | 3 | 362 | 502 | Self-collected |
+| K11 | 6 | 1,452 | 7,751 | Self-collected |
+| K11MUSEA | 13 | 9,648 | 29,235 | Self-collected |
+| LandMark_Atrium | 6 | 2,342 | 3,462 | Self-collected |
+| MOKO | 13 | 3,060 | 11,040 | Self-collected |
+| MTR_EXC | 1 | 66 | 157 | Self-collected |
+| Mtrec | 1 | 20 | 55 | Self-collected |
+| OlympianCityII | 1 | 151 | 35 | Self-collected |
+| Prince_Building | 5 | 1,118 | 2,010 | Self-collected |
+| SciencePark | 12 | 2,587 | 8,946 | Self-collected |
+| TSWH | 10 | 759 | 3,952 | Self-collected |
+| The_Forum | 1 | 36 | 25 | Self-collected |
+| West_Kowloon_Station | 3 | 336 | 2,660 | Self-collected |
+| YOHO | 8 | 3,250 | 12,335 | Self-collected |
+| UJIIndoorLoc | 13 | 520 | 1,997 | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/310/ujiindoorloc) |
 
-The table summarizes the coverage-filtered dataset. Floors count distinct floor labels at each site, and WAPs count distinct retained BSSIDs. Samples count distinct coordinate pairs within each site and floor across all collection labels.
+For self-collected sites, the table uses coverage-filtered data. Floors count distinct floor labels at each site, and WAPs count distinct retained BSSIDs. Samples count distinct coordinate pairs within each site and floor across all collection labels. The UJIIndoorLoc row combines the original training and validation splits and counts each building and floor pair separately.
 
-The [summary script](scripts/summarize_self_collected.py) generates the [filtered site summary CSV](data/self_collected_filtered/sites.csv).
+The [self-collected summary script](scripts/summarize_self_collected.py) generates the [filtered site summary CSV](data/self_collected_filtered/sites.csv).
 
 ```sh
 python3 scripts/summarize_self_collected.py --directory data/self_collected_filtered
@@ -38,7 +39,7 @@ python3 scripts/summarize_self_collected.py --directory data/self_collected_filt
 
 ## Dataset layout
 
-Each site has its own ZIP archive. Inside each ZIP, collections are stored under `<site>/<floor>/<collection-label>/`. Each collection has a `fingerprint.txt` file and may include `frequencies*.txt` tables.
+Each self-collected site has its own ZIP archive. Inside each ZIP, collections are stored under `<site>/<floor>/<collection-label>/`. Each collection has a `fingerprint.txt` file and may include `frequencies*.txt` tables.
 
 Date labels come from source folder names. Actual scan times are unverified. Collections without a usable date, including those with a missing year, use `unknown_<source>` labels.
 
@@ -49,7 +50,7 @@ The [filtered archives](data/self_collected_filtered/) have their own [collectio
 
 ## Setup
 
-Run the commands from the repository root with Python 3.9 or later. The scripts use the Python standard library. Rebuilding the dataset requires a local copy of `raw_data.zip`.
+Run the commands from the repository root with Python 3.9 or later. The scripts use the Python standard library. Rebuilding the self-collected dataset requires a local copy of `raw_data.zip`.
 
 ## Preprocessing
 
@@ -86,3 +87,24 @@ python3 scripts/load_self_collected.py HKCH GF --directory data/self_collected_f
 Partially overlapping collections retain their shared rows on disk so each collection remains usable on its own. The loader compares coordinates and all AP fields, ignoring AP order. It preserves different signal statistics at the same coordinates and keeps the original map coordinates and observation counts. Check map hashes and scales in the manifest before treating coordinates from different versions as comparable.
 
 Only standard floor-level Wi-Fi fingerprint files and their associated frequency tables are packaged. Maps, models, alternate exports, and unassigned top-level files remain in the original archive.
+
+## UJIIndoorLoc
+
+The [UJIIndoorLoc ZIP](data/online/ujiindoorloc.zip) preserves the original reference and validation files. Keep the publisher’s splits when evaluating models. The combined summary uses both splits to count observed WAPs and distinct locations.
+
+| Original file | Split | Fingerprint rows |
+| --- | --- | ---: |
+| `UJIndoorLoc/trainingData.csv` | Training/reference | 19,937 |
+| `UJIndoorLoc/validationData.csv` | Validation/test | 1,111 |
+
+The `WAP001`–`WAP520` columns store received signal strength (RSSI). The value `100` marks an undetected WAP. The summary counts a WAP column if it has a detected reading in either split. `BUILDINGID` and `FLOOR` identify building and floor pairs, and samples count distinct numeric `LONGITUDE` and `LATITUDE` pairs within each building and floor across both splits. `SPACEID` identifies the room or space, and `RELATIVEPOSITION` records whether the capture was inside or outside it. `USERID`, `PHONEID`, and `TIMESTAMP` record the participant, Android device, and capture time.
+
+Regenerate the [online site summary CSV](data/online/sites.csv) with the [online summary script](scripts/summarize_online.py).
+
+```sh
+python3 scripts/summarize_online.py
+```
+
+Torres-Sospedra, J., Montoliu, R., Martínez-Usó, A., Arnau, T., and Avariento, J. (2014). *UJIIndoorLoc* [Dataset]. UCI Machine Learning Repository. [Dataset DOI](https://doi.org/10.24432/C5MS59).
+
+UCI distributes UJIIndoorLoc under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).
